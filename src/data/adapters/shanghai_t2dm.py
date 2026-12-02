@@ -1,26 +1,18 @@
-import os
-import glob
+"""Dataset schema adapter for ShanghaiT2DM Excel session files."""
 
-def get_shanghai_t2dm_files(data_dir: str):
-    return glob.glob(os.path.join(data_dir, "*.xls*"))
+from __future__ import annotations
 
-class ShanghaiT2DMAdapter:
-    def __init__(self, data_dir: str):
-        self.data_dir = data_dir
-        self.files = get_shanghai_t2dm_files(data_dir)
-        
-    def load(self):
-        # TODO: Use pandas to read all excel files
-        # Extract patient_id from the filename (e.g. 2000_0_20201230.xlsx -> 2000)
-        # Parse timestamp from Date and Time columns
-        # Rename glucose column to 'glucose'
-        pass
+from pathlib import Path
 
-    def validate(self):
-        # TODO: Implement FR-DATA-002 (check missing columns, numeric types)
-        pass
+from src.data.adapters.base import BaseShanghaiAdapter
 
-    def normalize(self):
-        # TODO: Ensure output is a unified DataFrame with columns:
-        # ['patient_id', 'timestamp', 'glucose']
-        pass
+
+def get_shanghai_t2dm_files(data_dir: str | Path) -> list[Path]:
+    """Return sorted Excel file paths in a ShanghaiT2DM directory."""
+    return ShanghaiT2DMAdapter(data_dir).files
+
+
+class ShanghaiT2DMAdapter(BaseShanghaiAdapter):
+    """Schema-normalizing read-only adapter for ShanghaiT2DM."""
+
+    cohort = "T2DM"

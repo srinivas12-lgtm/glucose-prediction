@@ -1,0 +1,64 @@
+# GlucoPredict AI — Phase 3 Data Pipeline Configuration
+
+dataset:
+  name: ShanghaiT1DM_and_ShanghaiT2DM
+  raw_dir: data/raw
+  interim_dir: data/interim
+  processed_dir: data/processed
+  cohorts:
+    - T1DM
+    - T2DM
+  patient_id_column: patient_id
+  session_id_column: session_id
+  timestamp_column: timestamp
+  glucose_column: cgm_mg_dl
+  glucose_unit: mg/dL
+  glucose_unit_uncertainty: "2 T2DM files omit unit suffix in header; mg/dL inferred from range"
+  sensor_floor_mg_dl: 39.6
+
+sampling:
+  nominal_interval_minutes: 15.0
+  jitter_tolerance_minutes: 0.05
+  max_gap_minutes: 15.05
+
+validation:
+  plausible_min_mg_dl: 20.0
+  plausible_max_mg_dl: 600.0
+  preserve_sensor_floor: true
+  interpolate_across_gaps: false
+
+forecast:
+  horizons_minutes:
+    - 30
+    - 60
+  nominal_horizon_steps:
+    - 2
+    - 4
+  target_alignment_tolerance_minutes: 0.5
+
+sequence:
+  # Selected lookback balances ~4h meal/rapid-acting insulin window with 97.99% (full) / 97.76% (matched) retention
+  lookback_minutes: 240
+  lookback_steps: 16
+  candidate_lookbacks_minutes:
+    - 60
+    - 120
+    - 240
+    - 360
+    - 720
+
+splitting:
+  strategy: patient_disjoint_stratified_by_cohort
+  seed: 42
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+
+pipelines:
+  model_a:
+    description: Strict glucose-only baseline (historical CGM only)
+    features:
+      - cgm_mg_dl
+  model_b:
+    description: Multi-input (historical CGM + verified meal, insulin, and oral medication events)
+    matched_cohort_policy: insulin_observed_sessions
