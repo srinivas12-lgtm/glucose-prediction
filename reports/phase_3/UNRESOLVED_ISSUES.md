@@ -1,4 +1,7 @@
-# Unresolved Issues & Documented Limitations (Phase 3)
+# Unresolved Issues & Documented Limitations (Phase 3 — Updated in Phase 3.1)
+
+> [!NOTE]
+> See [reports/phase_3_1/UNRESOLVED_ISSUES.md](file:///d:/OneDrive/Desktop/glucose%20prediction/reports/phase_3_1/UNRESOLVED_ISSUES.md) for Phase 3.1 additions (retrospective timestamp caveat, mixed oral `g`/`mg` unit typos, fixed-dose combination exclusion, and `83` bilingual meal conflicts).
 
 1. **Unverified header units in `2` T2DM sessions (`inferred_range_unverified`):** Two T2DM Excel files use headers `CGM `, `CBG `, `Blood Ketone `, `CSII - bolus insulin `, and `CSII - basal insulin ` without unit suffixes. Although CGM ranges (`39.6`–`468.0`) match `mg/dL`, units are not independently confirmed from external documentation.
 2. **Absence of carbohydrate grams & physical activity:** `Dietary intake` provides dish descriptions and food item weights (`g`/`ml`), not carbohydrate grams; physical activity, sleep, heart rate, and stress are absent.

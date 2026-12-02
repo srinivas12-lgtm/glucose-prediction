@@ -1,5 +1,8 @@
 # Phase 3 Summary — Data Preprocessing & Pipeline Implementation
 
+> [!NOTE]
+> **Updated in Phase 3.1:** Model B was corrected from `19` features to `65` leakage-free, formulation- and medication-separated features (`(72592, 16, 65)`), removing `session_has_any_insulin_log` and `cgm_is_sensor_floor` and adding bilingual meal conflict handling (`19 passed in 17.69s`). See [PHASE_3_1_SUMMARY.md](file:///d:/OneDrive/Desktop/glucose%20prediction/reports/phase_3_1/PHASE_3_1_SUMMARY.md).
+
 > [!IMPORTANT]
 > **Academic Research Prototype Disclaimer:** GlucoPredict AI is an academic forecasting prototype, not a clinically validated medical device. It must not be used for medical diagnoses, treatment instructions, or insulin/medication dosing decisions.
 
@@ -30,5 +33,5 @@ Implemented the complete, reproducible, leakage-safe Phase 3 preprocessing and s
 | Selected Lookback Configuration | `240` minutes (`16` nominal 15-min steps) |
 | `model_a_full` Sequences | `125,580` (`X`: `(125580, 16, 1)`, `y`: `(125580, 2)`) across `125` sessions / `112` patients |
 | `model_a_matched` Sequences | `72,592` (`X`: `(72592, 16, 1)`, `y`: `(72592, 2)`) across `80` sessions / `71` patients |
-| `model_b_matched` Sequences | `72,592` (`X`: `(72592, 16, 19)`, `y`: `(72592, 2)`) — 100% anchor- & target-identical to `model_a_matched` |
-| Automated Tests (`pytest tests/ -v`) | **`15 passed in 13.81s`** (`8` Phase 3 unit/integration + `7` Phase 2/2.1 unit tests, synthetic fixtures only) |
+| `model_b_matched` Sequences | `72,592` (`X`: `(72592, 16, 65)`, `y`: `(72592, 2)`) — 100% anchor- & target-identical to `model_a_matched` |
+| Automated Tests (`pytest tests/ -v`) | **`19 passed in 17.69s`** (`12` Phase 3/3.1 unit/integration + `7` Phase 2/2.1 unit tests, synthetic fixtures only) |

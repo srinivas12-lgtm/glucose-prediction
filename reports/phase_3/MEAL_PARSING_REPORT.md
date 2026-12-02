@@ -1,4 +1,7 @@
-# Meal Parsing Report (Phase 3)
+# Meal Parsing Report (Phase 3 — Updated in Phase 3.1)
+
+> [!NOTE]
+> **Updated in Phase 3.1:** Independent bilingual parsing (Cases A–E) detected `83` bilingual quantity/unit conflicts (`2` T1DM, `81` T2DM). See [BILINGUAL_MEAL_PARSING_REPORT.md](file:///d:/OneDrive/Desktop/glucose%20prediction/reports/phase_3_1/BILINGUAL_MEAL_PARSING_REPORT.md) for the active counts.
 
 ## 1. Conservative Parsing Policy
 

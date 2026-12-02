@@ -43,6 +43,9 @@ Implemented in [sequence_generator.py](file:///d:/OneDrive/Desktop/glucose%20pre
 |---|---|---|---|---|---:|
 | `model_a_full` | Full cohort | `(125580, 16, 1)` | `(125580, 2)` | `90,606` / `18,077` / `16,897` | `125` / `112` |
 | `model_a_matched` | Matched to Model B | `(72592, 16, 1)` | `(72592, 2)` | `53,993` / `8,180` / `10,419` | `80` / `71` |
-| `model_b_matched` | Insulin-observed sessions | `(72592, 16, 19)` | `(72592, 2)` | `53,993` / `8,180` / `10,419` | `80` / `71` |
+| `model_b_matched` | Insulin-observed sessions | `(72592, 16, 65)` | `(72592, 2)` | `53,993` / `8,180` / `10,419` | `80` / `71` |
+
+> [!NOTE]
+> **Updated in Phase 3.1:** `model_b_matched` expanded from `19` to `65` leakage-free features; sequence counts (`72,592` matched / `125,580` full) remain identical. See [UPDATED_SEQUENCE_REPORT.md](file:///d:/OneDrive/Desktop/glucose%20prediction/reports/phase_3_1/UPDATED_SEQUENCE_REPORT.md).
 
 Programmatic assertions in `build_matched_cohort_bundles()` verified 100% row-for-row equality of `pseudo_patient_id`, `session_id`, `anchor_timestamp`, `split`, and `y` targets between `model_a_matched` and `model_b_matched`.

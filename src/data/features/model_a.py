@@ -1,7 +1,7 @@
 """Model A feature pipeline: strict historical CGM glucose baseline only.
 
-Explicitly excludes meals, insulin, oral medications, demographics,
-calendar/time-of-day features, and patient IDs from model inputs.
+Explicitly excludes meals, insulin, oral medications, sensor-floor flags,
+session-level retrospective flags, demographics, calendar/time features, and patient IDs.
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ MODEL_A_METADATA_COLS: tuple[str, ...] = (
     "timestamp",
     "segment_id",
     "cgm_status",
+    "cgm_is_sensor_floor",
     "glucose_unit",
     "glucose_unit_source",
 )
@@ -44,15 +45,14 @@ def build_model_a_dataset(aligned_sessions: list[pd.DataFrame]) -> pd.DataFrame:
     selected_cols = list(MODEL_A_METADATA_COLS) + list(MODEL_A_FEATURES) + list(MODEL_A_TARGET_COLS)
     result = combined[selected_cols].copy()
 
-    # Defensive assertion: ensure zero non-CGM covariate columns slipped into features
     forbidden = {
+        "cgm_is_sensor_floor",
+        "session_has_any_insulin_log",
         "meal_event_flag",
         "meal_food_weight_g",
-        "insulin_sc_iu",
-        "csii_bolus_iu",
-        "csii_basal_iu_per_h",
-        "insulin_iv_iu",
-        "oral_agent_dose_mg",
+        "csii_bolus_novolin_r_iu",
+        "csii_basal_novolin_r_iu_per_h",
+        "insulin_iv_novolin_r_iu",
         "hour",
         "day_of_week",
     }

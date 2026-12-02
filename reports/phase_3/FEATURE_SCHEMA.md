@@ -1,4 +1,7 @@
-# Feature Schema Specification (Phase 3)
+# Feature Schema Specification (Phase 3 — Superseded by Phase 3.1)
+
+> [!NOTE]
+> **Updated in Phase 3.1:** `session_has_any_insulin_log`, `cgm_is_sensor_floor`, `insulin_sc_iu`, and `oral_agent_dose_mg` were removed/replaced in Phase 3.1 (`65` leakage-free features). Refer to [UPDATED_FEATURE_SCHEMA.md](file:///d:/OneDrive/Desktop/glucose%20prediction/reports/phase_3_1/UPDATED_FEATURE_SCHEMA.md) and [FEATURE_LEAKAGE_AUDIT.md](file:///d:/OneDrive/Desktop/glucose%20prediction/reports/phase_3_1/FEATURE_LEAKAGE_AUDIT.md) for the active specification.
 
 > [!IMPORTANT]
 > Academic research prototype only; features are strictly causal (`timestamp <= anchor_t`) and must never be interpreted as clinical treatment signals.

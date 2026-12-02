@@ -14,7 +14,7 @@ from src.data.cleaning import clean_session
 from src.data.features import MODEL_A_FEATURES, MODEL_B_FEATURES, build_model_a_dataset, build_model_b_dataset
 from src.data.insulin_parser import parse_session_insulin
 from src.data.meal_parser import parse_meal_entry, parse_session_meals
-from src.data.medication_parser import parse_medication_cell, parse_session_medications
+from src.data.medication_parser import parse_medication_components, parse_session_medications
 from src.data.sequence_generator import build_matched_cohort_bundles, generate_sequences
 from src.data.splitting import assign_patient_splits, verify_zero_patient_overlap
 from src.data.timestamps import align_session_timestamps
@@ -131,7 +131,7 @@ def test_validation_and_cleaning_preserve_floor_and_flag_anomalies(tmp_path: Pat
 def test_meal_parser_placeholders_fasting_and_unitless() -> None:
     assert parse_meal_entry("data not available", "未记录").parsing_status == "placeholder_missing"
     assert parse_meal_entry("Fasting for medical examination", "空腹检查").parsing_status == "fasting_note"
-    res_w = parse_meal_entry("Rice 100g\nSpinach 150 g", "米饭100g")
+    res_w = parse_meal_entry("Rice 100g\nSpinach 150 g", "米饭100g\n菠菜150g")
     assert res_w.parsing_status == "parsed_weight"
     assert res_w.parsed_food_weight_g == 250.0
     assert res_w.weight_unit == "g"
@@ -169,13 +169,15 @@ def test_insulin_and_medication_parsers_distinguish_zero_missing_and_anomalies(t
     ins_df, ins_events = parse_session_insulin(meal_df)
     med_df, med_events = parse_session_medications(ins_df)
 
-    # Row 0: confirmed zero bolus vs missing
+    # Row 0: confirmed zero bolus vs missing; separate s.c. formulations & oral meds
     assert ins_df.loc[0, "csii_bolus_confirmed_zero_flag"] == 1
     assert ins_df.loc[0, "csii_bolus_present_flag"] == 1
-    assert ins_df.loc[0, "csii_bolus_iu"] == 0.0
-    assert ins_df.loc[0, "insulin_sc_iu"] == 14.0
-    assert med_df.loc[0, "oral_agent_dose_mg"] == 550.0
-    assert len(med_events) == 1
+    assert ins_df.loc[0, "csii_bolus_novolin_r_iu"] == 0.0
+    assert ins_df.loc[0, "insulin_sc_humulin_r_iu"] == 2.0
+    assert ins_df.loc[0, "insulin_sc_insulin_degludec_iu"] == 12.0
+    assert med_df.loc[0, "med_acarbose_mg"] == 50.0
+    assert med_df.loc[0, "med_metformin_present_flag"] == 1
+    assert len(med_events) == 2
 
     # Row 1: anomalous medication in bolus, suspend in basal, stray header in iv
     assert ins_df.loc[1, "csii_bolus_status"] == "anomalous_medication"
@@ -187,11 +189,11 @@ def test_insulin_and_medication_parsers_distinguish_zero_missing_and_anomalies(t
     # Row 2: missing bolus is NOT confirmed zero
     assert ins_df.loc[2, "csii_bolus_status"] == "missing"
     assert ins_df.loc[2, "csii_bolus_confirmed_zero_flag"] == 0
-    assert ins_df.loc[2, "insulin_iv_iu"] == 6.0
+    assert ins_df.loc[2, "insulin_iv_novolin_r_iu"] == 6.0
     assert len(ins_events) > 0
 
-    dose_mg, cnt, st = parse_medication_cell("sitagliptin 100 mg, metformin 0.5 g")
-    assert st == "parsed_dose" and cnt == 2 and dose_mg == 600.0
+    comps = parse_medication_components("sitagliptin 100 mg, metformin 0.5 g")
+    assert comps == [("sitagliptin", 100.0, "mg", "parsed_dose"), ("metformin", 0.5, "g", "parsed_dose")]
 
 
 def test_patient_level_splitting_has_zero_overlap() -> None:
@@ -257,8 +259,8 @@ def test_timestamp_targets_gap_blocking_and_model_a_b_isolation(tmp_path: Path) 
 
     assert MODEL_A_FEATURES == ("cgm_mg_dl",)
     assert "meal_event_flag" not in a_df.columns
-    assert "insulin_sc_iu" not in a_df.columns
-    assert "meal_event_flag" in b_df.columns and "insulin_sc_iu" in b_df.columns
+    assert "insulin_sc_novolin_r_iu" not in a_df.columns
+    assert "meal_event_flag" in b_df.columns and "insulin_sc_novolin_r_iu" in b_df.columns
 
     # Lookback=60 min (4 steps): sequences must never cross the gap and must have zero future leakage
     a_seq = generate_sequences(a_df, MODEL_A_FEATURES, lookback_minutes=60, name="a")

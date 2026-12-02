@@ -1,4 +1,7 @@
-# Insulin & Oral Medication Parsing Report (Phase 3)
+# Insulin & Oral Medication Parsing Report (Phase 3 — Updated in Phase 3.1)
+
+> [!NOTE]
+> **Updated in Phase 3.1:** Subcutaneous insulin formulations (`1,215` valid component events across `14` formulations) and oral medications (`3,174` component events across `15` entries) are now parsed individually without summing or unit conversion. See [INSULIN_REPRESENTATION_REPORT.md](file:///d:/OneDrive/Desktop/glucose%20prediction/reports/phase_3_1/INSULIN_REPRESENTATION_REPORT.md) and [MEDICATION_REPRESENTATION_REPORT.md](file:///d:/OneDrive/Desktop/glucose%20prediction/reports/phase_3_1/MEDICATION_REPRESENTATION_REPORT.md).
 
 ## 1. Parsing Policy
 

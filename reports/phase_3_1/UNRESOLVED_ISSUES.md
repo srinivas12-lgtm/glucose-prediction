@@ -1,0 +1,9 @@
+# Unresolved Issues & Limitations (Phase 3.1)
+
+1. **Retrospective log timestamp vs. real-time availability:** Event timestamps align to 15-minute CGM rows in clinical logs, which does not establish real-time entry availability for live streaming inference. No availability timestamps were invented.
+2. **Mixed units and probable typos in 5 non-insulin medications:** `empagliflozin 10 g` (`13` rows), `voglibose 0.2 g`/`0.4 g` (`108` rows), `linagliptin 0.1 g` (`13` rows), `sitagliptin 0.1 g` (`9` rows), and `metformin` (`655 g` / `493 mg`) contain probable unit typos or mixed units. Binary presence flags are used in Model B; numeric doses are excluded.
+3. **Fixed-dose oral combination (`22` rows):** `sitagliptinphosphate/metforminhydrochloride tablets 50 mg / 500 mg` is preserved in `medication_events.csv` (`ambiguous_combination`) and excluded from numeric Model B inputs.
+4. **Bilingual meal conflicts (`83` rows):** `2` T1DM and `81` T2DM meal entries have EN/ZH weight or unit conflicts (including `2330g` vs `230g` and `"Roast pork"` vs `"烤肉400g"`). Conflicting numeric weights are excluded from `meal_food_weight_g` (`meal_bilingual_conflict_flag = 1`).
+5. **Unverified header units (`2` T2DM sessions):** `CGM `, `CBG `, `Blood Ketone `, `CSII - bolus insulin `, and `CSII - basal insulin ` omit units in headers (`inferred_range_unverified`).
+6. **`45` T2DM sessions without insulin logs:** Retained in `model_a_full` and `model_b_full_aligned.csv`, excluded from `model_b_matched` (`80` sessions), and never assumed to be confirmed zero insulin.
+7. **Unavailable variables & clinical scope:** Carbohydrate grams and physical activity remain absent; IV dextrose carrier fluids (`5% glucose`) are not modeled separately; `T1DM` has `2` patients each in `val`/`test`; dataset `SOURCE / LICENSE NOT VERIFIED`.

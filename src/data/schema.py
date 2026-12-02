@@ -42,7 +42,7 @@ class CGMObservation:
 
 @dataclass(frozen=True)
 class MealEvent:
-    """Canonical conservative meal event record (no carbohydrate inference)."""
+    """Canonical bilingual meal event record (no carbohydrate inference)."""
 
     patient_id: str
     session_id: str
@@ -56,6 +56,10 @@ class MealEvent:
     parsed_item_count: int | None
     weight_unit: str | None
     parsing_status: str
+    bilingual_status: str
+    bilingual_conflict: bool
+    en_parsed_status: str
+    zh_parsed_status: str
     zh_header_variant: str
     source_file: str
 
@@ -65,13 +69,14 @@ class MealEvent:
 
 @dataclass(frozen=True)
 class InsulinEvent:
-    """Canonical insulin event record distinguishing confirmed zero from missing."""
+    """Canonical per-formulation insulin event preserving identity, route, unit, and zero vs missing."""
 
     patient_id: str
     session_id: str
     cohort: str
     timestamp: str
     insulin_type: str
+    insulin_route: str
     dose_value: float | None
     dose_unit: str | None
     event_status: str
@@ -84,16 +89,17 @@ class InsulinEvent:
 
 @dataclass(frozen=True)
 class MedicationEvent:
-    """Canonical non-insulin hypoglycemic medication event record."""
+    """Canonical per-agent non-insulin medication event preserving identity and original unit."""
 
     patient_id: str
     session_id: str
     cohort: str
     timestamp: str
-    medication_description: str | None
-    parsed_dose_mg: float | None
-    parsed_agent_count: int
-    parsing_status: str
+    medication_name: str
+    dose_value: float | None
+    dose_unit: str | None
+    event_status: str
+    original_description: str | None
     source_file: str
 
     def to_dict(self) -> dict[str, Any]:
