@@ -1,0 +1,75 @@
+# GlucoPredict AI — Phase 4B Chronos-2 LoRA Fine-Tuning Configuration
+
+experiment:
+  name: phase_4b_chronos2_lora
+  seed: 42
+  mode: lora_finetuning_only
+  allow_full_finetune_fallback: false
+
+model:
+  model_id: amazon/chronos-2
+  finetune_mode: lora
+  context_length: 16
+  prediction_length: 4
+  min_past: 16
+  # 0-based indices into 4-step forecast: step 1 = +30m (2nd step), step 3 = +60m (4th step)
+  horizon_step_indices:
+    - 1
+    - 3
+  point_quantile: 0.5
+  quantile_levels:
+    - 0.1
+    - 0.5
+    - 0.9
+  cross_learning: false
+
+lora:
+  r: 8
+  lora_alpha: 16
+  lora_dropout: 0.05
+  bias: none
+  target_modules:
+    - self_attention.q
+    - self_attention.v
+    - self_attention.k
+    - self_attention.o
+    - output_patch_embedding.output_layer
+
+training:
+  learning_rate: 1.0e-5
+  num_steps: 500
+  batch_size: 8
+  eval_batch_size: 64
+  logging_steps: 50
+  eval_steps: 100
+  save_steps: 100
+  lr_scheduler_type: linear
+  warmup_steps: 0
+  optim_gpu: adamw_torch_fused
+  optim_cpu: adamw_torch
+  load_best_model_at_end: true
+  metric_for_best_model: eval_loss
+  require_gpu_for_full_run: true
+  smoke_test_num_steps: 5
+
+data:
+  aligned_csv: data/interim/model_a_aligned.csv
+  model_a_processed_dir: data/processed/model_a_full
+  phase4b_bundle_dir: data/processed/phase_4b
+  phase4a_predictions_dir: data/processed/phase_4a
+  nominal_interval_minutes: 15.0
+  max_interval_jitter_minutes: 0.5
+  min_patient_samples: 50
+
+evaluation:
+  bootstrap_resamples: 1000
+  bootstrap_seed: 42
+  test_postprocessing_nonnegative_experiment: true
+  primary_clip_predictions: false
+
+outputs:
+  checkpoint_root: models/phase_4b
+  adapter_dir: models/phase_4b/chronos2_lora
+  predictions_dir: data/processed/phase_4b/predictions
+  reports_dir: reports/phase_4b
+  visualizations_dir: reports/phase_4b/visualizations

@@ -68,6 +68,7 @@ data/processed/*
 # Models and experiment logs
 models/lstm/*
 models/tft/*
+models/phase_4b/
 !models/lstm/.gitkeep
 !models/tft/.gitkeep
 *.pt
