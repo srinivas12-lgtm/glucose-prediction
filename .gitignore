@@ -1,6 +1,18 @@
 # Environment variables
 .env
 .env.*
+!.env.example
+
+# Secrets and credentials
+*.pem
+*.key
+credentials.json
+*secret*
+!.env.example
+
+# OS files
+.DS_Store
+Thumbs.db
 
 # Python
 __pycache__/
@@ -44,12 +56,30 @@ data/interim/*
 !data/interim/.gitkeep
 data/processed/*
 !data/processed/.gitkeep
+*.xls
+*.xlsx
+*.parquet
 
-# Models
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Models and experiment logs
 models/lstm/*
 models/tft/*
 !models/lstm/.gitkeep
 !models/tft/.gitkeep
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.h5
+*.onnx
+*.pkl
+*.joblib
+lightning_logs/
+mlruns/
 
 # Jupyter Notebooks
 .ipynb_checkpoints

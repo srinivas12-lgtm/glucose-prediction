@@ -150,39 +150,39 @@ Project evaluator/faculty member who wants to:
 
 ### Must Have
 
-- [x] Dataset ingestion
-- [x] Data validation
-- [x] Data preprocessing
-- [x] Feature engineering
-- [x] Sequence generation
-- [x] LSTM model
-- [x] Simplified TFT model
-- [x] 30-minute forecasting
-- [x] 60-minute forecasting
-- [x] Model evaluation
-- [x] Robustness testing
-- [x] FastAPI backend
-- [x] React dashboard
-- [x] PostgreSQL/SQLite-compatible development database
-- [x] Docker support
-- [x] Documentation
-- [x] Automated tests
+- [ ] Dataset ingestion
+- [ ] Data validation
+- [ ] Data preprocessing
+- [ ] Feature engineering
+- [ ] Sequence generation
+- [ ] LSTM model
+- [ ] Simplified TFT model
+- [ ] 30-minute forecasting
+- [ ] 60-minute forecasting
+- [ ] Model evaluation
+- [ ] Robustness testing
+- [ ] FastAPI backend
+- [ ] React dashboard
+- [ ] PostgreSQL/SQLite-compatible development database
+- [ ] Docker support
+- [ ] Documentation
+- [ ] Automated tests
 
 ### Should Have
 
-- [x] Prediction confidence/interval visualization
-- [x] Model comparison dashboard
+- [ ] Prediction confidence/interval visualization
+- [ ] Model comparison dashboard
 - [ ] Experiment tracking
-- [x] Cross-dataset validation
-- [x] Model versioning
+- [ ] Cross-dataset validation
+- [ ] Model versioning
 
 ### Could Have
 
 - [ ] Additional model such as GRU/TCN
 - [ ] Advanced experiment tracking
-- [x] Cloud deployment
-- [x] Additional datasets
-- [x] Advanced interpretability visualizations
+- [ ] Cloud deployment
+- [ ] Additional datasets
+- [ ] Advanced interpretability visualizations
 
 ---
 
@@ -1222,27 +1222,27 @@ starts the application and the complete prediction workflow functions.
 
 The project is complete when:
 
-- [x] Dataset pipeline works
-- [x] Dataset access/license is documented
-- [ ] No raw restricted dataset is committed
-- [x] LSTM trains
-- [x] TFT trains
-- [x] Predictions are generated
-- [x] 30-minute forecast works
-- [x] 60-minute forecast works
-- [x] MAE calculated
-- [x] RMSE calculated
-- [x] Robustness experiments completed
-- [x] API works
-- [x] Database works
-- [x] React dashboard works
-- [x] Docker works
-- [x] Unit tests pass
-- [x] Integration tests pass
-- [x] README is complete
+- [ ] Dataset pipeline works
+- [ ] Dataset access/license is documented
+- [x] No raw restricted dataset is committed
+- [ ] LSTM trains
+- [ ] TFT trains
+- [ ] Predictions are generated
+- [ ] 30-minute forecast works
+- [ ] 60-minute forecast works
+- [ ] MAE calculated
+- [ ] RMSE calculated
+- [ ] Robustness experiments completed
+- [ ] API works
+- [ ] Database works
+- [ ] React dashboard works
+- [ ] Docker works
+- [ ] Unit tests pass
+- [ ] Integration tests pass
+- [ ] README is complete
 - [x] Architecture documentation is complete
 - [ ] No fabricated experimental results
-- [x] Medical disclaimer is visible
+- [ ] Medical disclaimer is visible
 
 ---
 

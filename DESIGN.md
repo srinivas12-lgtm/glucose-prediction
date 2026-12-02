@@ -1311,62 +1311,62 @@ Deliver:
 
 The ML system is complete when:
 
-- [x] Dataset loads successfully.
-- [x] Dataset validation works.
-- [x] Preprocessing works.
-- [x] Features are generated.
-- [x] Sequences are generated.
-- [x] Train/validation/test split is correct.
-- [x] LSTM trains successfully.
-- [x] TFT trains successfully.
-- [x] Model checkpoints are saved.
-- [x] 30-minute predictions work.
-- [x] 60-minute predictions work.
-- [x] MAE is calculated.
-- [x] RMSE is calculated.
-- [x] No data leakage is identified.
-- [x] Results are reproducible.
+- [ ] Dataset loads successfully.
+- [ ] Dataset validation works.
+- [ ] Preprocessing works.
+- [ ] Features are generated.
+- [ ] Sequences are generated.
+- [ ] Train/validation/test split is correct.
+- [ ] LSTM trains successfully.
+- [ ] TFT trains successfully.
+- [ ] Model checkpoints are saved.
+- [ ] 30-minute predictions work.
+- [ ] 60-minute predictions work.
+- [ ] MAE is calculated.
+- [ ] RMSE is calculated.
+- [ ] No data leakage is identified.
+- [ ] Results are reproducible.
 
 ---
 
 # 43. Definition of Done — Backend
 
-- [x] FastAPI starts.
-- [x] `/health` works.
-- [x] `/model-info` works.
-- [x] `/predict` works.
-- [x] Invalid inputs are rejected.
-- [x] Models load correctly.
-- [x] Predictions are returned correctly.
-- [x] Errors use a consistent format.
-- [x] Database integration works.
+- [ ] FastAPI starts.
+- [ ] `/health` works.
+- [ ] `/model-info` works.
+- [ ] `/predict` works.
+- [ ] Invalid inputs are rejected.
+- [ ] Models load correctly.
+- [ ] Predictions are returned correctly.
+- [ ] Errors use a consistent format.
+- [ ] Database integration works.
 
 ---
 
 # 44. Definition of Done — Frontend
 
-- [x] React application starts.
-- [x] Dashboard loads.
-- [x] API connection works.
-- [x] Historical glucose is visualized.
-- [x] Forecast is visualized.
-- [x] 30-minute forecast is displayed.
-- [x] 60-minute forecast is displayed.
-- [x] LSTM/TFT comparison is displayed.
-- [x] Error states are handled.
-- [x] Data quality information is displayed.
+- [ ] React application starts.
+- [ ] Dashboard loads.
+- [ ] API connection works.
+- [ ] Historical glucose is visualized.
+- [ ] Forecast is visualized.
+- [ ] 30-minute forecast is displayed.
+- [ ] 60-minute forecast is displayed.
+- [ ] LSTM/TFT comparison is displayed.
+- [ ] Error states are handled.
+- [ ] Data quality information is displayed.
 
 ---
 
 # 45. Definition of Done — Deployment
 
-- [x] Docker build succeeds.
-- [x] Backend container starts.
-- [x] Frontend container starts.
-- [x] Database starts.
-- [x] Services communicate correctly.
-- [x] Environment variables work.
-- [x] End-to-end prediction works.
+- [ ] Docker build succeeds.
+- [ ] Backend container starts.
+- [ ] Frontend container starts.
+- [ ] Database starts.
+- [ ] Services communicate correctly.
+- [ ] Environment variables work.
+- [ ] End-to-end prediction works.
 
 ---
 
