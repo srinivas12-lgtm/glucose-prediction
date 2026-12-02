@@ -103,3 +103,40 @@ def test_patient_cluster_bootstrap_ci_reproducible() -> None:
     assert ci1["n_patients"] == 8
     assert ci1["paired_delta"]["30m"]["delta_mae_mean"] < 0.0
     assert ci1["paired_delta"]["30m"]["delta_mae_ci95"] == ci2["paired_delta"]["30m"]["delta_mae_ci95"]
+
+
+
+def test_colab_notebook_syntax_pins_and_eval_batch_consistency() -> None:
+    import ast
+    import json
+    from pathlib import Path
+
+    nb_path = Path("notebooks/phase_4b_chronos2_lora_colab.ipynb")
+    raw = nb_path.read_text(encoding="utf-8")
+    assert "\\u0007" not in raw and "\x07" not in raw
+
+    nb = json.loads(raw)
+    all_code = []
+    for cell in nb["cells"]:
+        src = "".join(cell["source"])
+        if cell["cell_type"] == "code":
+            py_src = "\n".join(line for line in src.splitlines() if not line.lstrip().startswith("!"))
+            ast.parse(py_src)
+            all_code.append(src)
+
+    joined = "\n".join(all_code)
+    # Quoted pip constraints & no blind torch reinstall
+    assert '"chronos-forecasting==2.3.2"' in joined
+    assert '"peft==0.22.0"' in joined
+    assert "--upgrade-strategy only-if-needed" in joined
+    # Eval batch size matches training batch size 8 cleanly
+    assert "BATCH_SIZE = 8" in joined
+    assert "per_device_eval_batch_size=BATCH_SIZE" in joined
+    assert "DatasetMode.VALIDATION" in joined
+    # GPU guard and Drive/upload support present
+    assert "torch.cuda.is_available()" in joined
+    assert "google.colab" in joined
+
+    with open("configs/chronos2_lora.yaml", encoding="utf-8") as f:
+        cfg = yaml.safe_load(f)
+    assert cfg["training"]["batch_size"] == cfg["training"]["eval_batch_size"] == 8

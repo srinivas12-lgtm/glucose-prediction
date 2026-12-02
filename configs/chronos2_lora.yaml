@@ -39,7 +39,8 @@ training:
   learning_rate: 1.0e-5
   num_steps: 500
   batch_size: 8
-  eval_batch_size: 64
+  # Chronos2Pipeline.fit constructs eval_dataset with `batch_size`, so keep eval_batch_size aligned at 8.
+  eval_batch_size: 8
   logging_steps: 50
   eval_steps: 100
   save_steps: 100

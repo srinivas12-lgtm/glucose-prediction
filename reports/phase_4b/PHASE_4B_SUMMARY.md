@@ -12,6 +12,7 @@ Per the explicit hardware directive (**do not run multi-epoch fine-tuning on the
   3. PEFT `0.22.0` LoRA activation (`1,206,912 / 120,684,576` = `1.0001%` trainable parameters; no full fine-tuning fallback).
   4. Real-data `5`-step pipeline smoke test (`--smoke-test`), adapter save (`4,854,584` bytes), checkpoint reload via `Chronos2Pipeline.from_pretrained`, and end-to-end 3-way evaluation + patient-cluster bootstrap + prediction constraint checks.
 - **Pending Colab GPU execution:** Running [`notebooks/phase_4b_chronos2_lora_colab.ipynb`](../../notebooks/phase_4b_chronos2_lora_colab.ipynb) for `500` steps on GPU and executing [`scripts/evaluate_phase4b.py`](../../scripts/evaluate_phase4b.py) with the resulting `chronos2_lora` adapter checkpoint.
+- **Phase 4B.1 Notebook & Eval Batch Corrections:** See [`PHASE_4B_1_CORRECTION_REPORT.md`](../phase_4b_1/PHASE_4B_1_CORRECTION_REPORT.md) for quoted Colab dependency pins, `per_device_eval_batch_size=8` alignment with `Chronos2Pipeline.fit()`, and Drive/upload dataset verification cells.
 
 ## 2. Implemented Deliverables
 
