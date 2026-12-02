@@ -154,7 +154,7 @@ training:
   seed: 42
 
 sequence:
-  lookback_minutes: 120
+  lookback_minutes: TBD # To be finalized in Phase 3 for confirmed 15-min nominal CGM sampling
 ```
 
 The `TBD` values must be filled after inspecting the selected dataset.
@@ -314,19 +314,19 @@ Long gaps should not automatically be interpolated.
 
 # 10. Sampling Frequency
 
-The system should determine the actual CGM sampling interval from the selected dataset.
+The system should determine the actual CGM sampling interval from the selected dataset rather than assuming 5-minute sampling.
 
-For example:
+Phase 2 inspection of ShanghaiT1DM and ShanghaiT2DM confirmed a **nominal 15-minute** sampling interval (with rare 17–60 minute gaps and localized sub-second timestamp jitter):
 
 ```text
 Timestamp 1 → 10:00
-Timestamp 2 → 10:05
-Timestamp 3 → 10:10
+Timestamp 2 → 10:15
+Timestamp 3 → 10:30
 
-Sampling interval = 5 minutes
+Nominal sampling interval = 15 minutes
 ```
 
-The pipeline should not hard-code a 5-minute interval unless confirmed by the dataset.
+The pipeline must not assume 5-minute sampling or assume every raw observation is strictly 15.0 minutes apart without timestamp alignment.
 
 ---
 
@@ -392,27 +392,28 @@ The target should therefore represent future glucose values at the requested for
 
 # 13. Lookback Window
 
-Initial configuration:
+Initial configuration (to be finalized in Phase 3):
 
 ```yaml
 sequence:
-  lookback_minutes: 120
+  lookback_minutes: TBD
 ```
 
-The actual number of timesteps is:
+The actual number of timesteps is derived from the aligned sampling interval:
 
 ```text
 sequence_length =
 lookback_minutes / sampling_interval_minutes
 ```
 
-For a 5-minute sampling interval:
+At the confirmed **15-minute nominal sampling interval** (when aligned to the regular grid):
 
 ```text
-120 / 5 = 24 timesteps
+30-minute horizon = 2 nominal sampling steps
+60-minute horizon = 4 nominal sampling steps
 ```
 
-The system should calculate this programmatically.
+Final lookback window length, input step count, output tensor shape, and gap-handling policies will be decided in Phase 3 rather than assuming a 120-minute / 24-timestep or 5-minute design.
 
 ---
 
@@ -662,7 +663,7 @@ Metadata:
   "model": "tft",
   "version": "1.0.0",
   "dataset": "TBD",
-  "lookback_minutes": 120,
+  "lookback_minutes": "TBD",
   "forecast_horizons": [30, 60],
   "features": [],
   "metrics": {}

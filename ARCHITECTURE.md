@@ -303,21 +303,16 @@ t-N ... t-3 ... t-2 t-1 t
             +30 min             +60 min
 ```
 
-The lookback window should be configurable.
+The lookback window must be configurable and derived from the dataset's verified sampling interval.
 
-For example:
-
-```text
-Lookback = 120 minutes
-```
-
-If the dataset contains readings every 5 minutes:
+Phase 2 inspection of ShanghaiT1DM and ShanghaiT2DM confirmed a **nominal 15-minute** CGM sampling interval (subject to grid alignment, as isolated 17–60 minute gaps and localized sub-second jitter exist):
 
 ```text
-120 / 5 = 24 historical observations
+30-minute forecast horizon = 2 nominal sampling steps
+60-minute forecast horizon = 4 nominal sampling steps
 ```
 
-The actual sequence length must be calculated from the final dataset's sampling interval.
+The final lookback window length, sequence length, and gap-handling policies will be finalized in Phase 3 rather than assuming 5-minute sampling or a fixed 120-minute / 24-timestep window.
 
 ---
 

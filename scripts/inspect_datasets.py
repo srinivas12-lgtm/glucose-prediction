@@ -173,6 +173,8 @@ def calculate_sampling_stats(timestamps: pd.Series) -> dict[str, Any]:
             "interval_mean_minutes": None,
             "interval_median_minutes": None,
             "interval_mode_minutes": None,
+            "exact_mode_interval_count": 0,
+            "subsecond_jitter_count": 0,
             "non_mode_interval_count": 0,
             "gap_count_gt_mode": 0,
             "diffs_minutes": np.array([], dtype=float),
@@ -181,7 +183,10 @@ def calculate_sampling_stats(timestamps: pd.Series) -> dict[str, Any]:
     diffs_min = ordered.diff().dropna().dt.total_seconds().to_numpy(dtype=float) / 60.0
     rounded_diffs = pd.Series(np.round(diffs_min, 3))
     mode_val = float(rounded_diffs.mode().iloc[0])
-    non_mode = int((np.abs(diffs_min - mode_val) > 0.05).sum())
+    abs_err = np.abs(diffs_min - mode_val)
+    exact_mode_count = int((abs_err < 1e-6).sum())
+    jitter_count = int(((abs_err >= 1e-6) & (abs_err <= 0.05)).sum())
+    non_mode = int((abs_err > 0.05).sum())
     gap_gt_mode = int((diffs_min > mode_val + 0.05).sum())
     duration_hours = float((ordered.iloc[-1] - ordered.iloc[0]).total_seconds() / 3600.0)
 
@@ -195,6 +200,8 @@ def calculate_sampling_stats(timestamps: pd.Series) -> dict[str, Any]:
         "interval_mean_minutes": round(float(np.mean(diffs_min)), 3),
         "interval_median_minutes": round(float(np.median(diffs_min)), 3),
         "interval_mode_minutes": round(mode_val, 3),
+        "exact_mode_interval_count": exact_mode_count,
+        "subsecond_jitter_count": jitter_count,
         "non_mode_interval_count": non_mode,
         "gap_count_gt_mode": gap_gt_mode,
         "diffs_minutes": diffs_min,
@@ -242,14 +249,17 @@ def count_real_and_placeholder_meals(series: pd.Series) -> tuple[int, int]:
     return real_count, placeholder_count
 
 
-def count_numeric_and_nonnumeric(series: pd.Series) -> tuple[int, int]:
-    """Count numeric vs non-numeric non-null cells without coercing source data."""
+def count_numeric_and_nonnumeric(series: pd.Series) -> tuple[int, int, int]:
+    """Count positive numeric, explicitly zero, and non-numeric non-null cells."""
     non_null = series.dropna()
     if non_null.empty:
-        return 0, 0
+        return 0, 0, 0
     numeric = pd.to_numeric(non_null, errors="coerce")
     non_num = int(numeric.isna().sum())
-    return int(len(non_null) - non_num), non_num
+    valid_num = numeric.dropna()
+    pos_count = int((valid_num > 0).sum())
+    zero_count = int((valid_num == 0).sum())
+    return pos_count, zero_count, non_num
 
 
 def build_pseudonym_lookup(raw_ids: list[str], cohort: str) -> dict[str, tuple[str, str]]:
@@ -311,7 +321,7 @@ def generate_visualizations(
     fig, ax = plt.subplots(figsize=(8, 4.5))
     t1_diffs = np.array(all_diffs_by_cohort.get("T1DM", []))
     t2_diffs = np.array(all_diffs_by_cohort.get("T2DM", []))
-    labels = ["15 min (Nominal)", ">15 to 30 min", ">30 to 60 min", ">60 min"]
+    labels = ["15 min (±0.1 min)", ">15 to 30 min", ">30 to 60 min", ">60 min"]
     def bucket_counts(arr: np.ndarray) -> list[int]:
         if len(arr) == 0:
             return [0, 0, 0, 0]
@@ -557,13 +567,23 @@ def run_inspection(raw_dir: Path, reports_dir: Path) -> dict[str, Any]:
 
         # Covariates
         real_meals, placeholder_meals = count_real_and_placeholder_meals(df["dietary_intake"]) if "dietary_intake" in df.columns else (0, 0)
+        _, placeholder_meals_zh = count_real_and_placeholder_meals(df["dietary_intake_zh"]) if "dietary_intake_zh" in df.columns else (0, 0)
         sc_count = int(df["insulin_sc"].dropna().shape[0]) if "insulin_sc" in df.columns else 0
-        bolus_num, bolus_nonnum = count_numeric_and_nonnumeric(df["csii_bolus"]) if "csii_bolus" in df.columns else (0, 0)
-        basal_num, basal_nonnum = count_numeric_and_nonnumeric(df["csii_basal"]) if "csii_basal" in df.columns else (0, 0)
-        iv_count = int(df["insulin_iv"].dropna().shape[0]) if "insulin_iv" in df.columns else 0
+        bolus_pos, bolus_zero, bolus_nonnum = count_numeric_and_nonnumeric(df["csii_bolus"]) if "csii_bolus" in df.columns else (0, 0, 0)
+        basal_pos, basal_zero, basal_nonnum = count_numeric_and_nonnumeric(df["csii_basal"]) if "csii_basal" in df.columns else (0, 0, 0)
+        bolus_num = bolus_pos + bolus_zero
+        basal_num = basal_pos + basal_zero
+        if "insulin_iv" in df.columns:
+            iv_series = df["insulin_iv"].dropna().astype(str).str.strip()
+            iv_count = int((~iv_series.str.startswith("CSII -")).sum())
+            iv_stray_count = int(iv_series.str.startswith("CSII -").sum())
+        else:
+            iv_count, iv_stray_count = 0, 0
         oral_count = int(df["non_insulin_agents"].dropna().shape[0]) if "non_insulin_agents" in df.columns else 0
-        cbg_num, cbg_nonnum = count_numeric_and_nonnumeric(df["cbg"]) if "cbg" in df.columns else (0, 0)
-        ket_num, ket_nonnum = count_numeric_and_nonnumeric(df["blood_ketone"]) if "blood_ketone" in df.columns else (0, 0)
+        cbg_pos, cbg_zero, _ = count_numeric_and_nonnumeric(df["cbg"]) if "cbg" in df.columns else (0, 0, 0)
+        ket_pos, ket_zero, _ = count_numeric_and_nonnumeric(df["blood_ketone"]) if "blood_ketone" in df.columns else (0, 0, 0)
+        cbg_num = cbg_pos + cbg_zero
+        ket_num = ket_pos + ket_zero
 
         has_any_insulin = (sc_count + bolus_num + basal_num + iv_count) > 0
         summary_match = raw_id in summary_stats.get(cohort, {}).get("patient_numbers", set())
@@ -605,6 +625,8 @@ def run_inspection(raw_dir: Path, reports_dir: Path) -> dict[str, Any]:
                 "interval_mean_min": sampling["interval_mean_minutes"],
                 "interval_median_min": sampling["interval_median_minutes"],
                 "interval_mode_min": sampling["interval_mode_minutes"],
+                "exact_mode_interval_count": sampling["exact_mode_interval_count"],
+                "subsecond_jitter_count": sampling["subsecond_jitter_count"],
                 "gap_count_gt_mode": sampling["gap_count_gt_mode"],
                 "cgm_missing_rows": cgm_missing,
                 "cgm_missing_pct": round(cgm_missing / len(df) * 100.0, 4) if len(df) else 0.0,
@@ -621,16 +643,22 @@ def run_inspection(raw_dir: Path, reports_dir: Path) -> dict[str, Any]:
                 "has_cgm": len(valid_cgm) > 0,
                 "real_meal_rows": real_meals,
                 "meal_placeholder_rows": placeholder_meals,
+                "meal_placeholder_zh_rows": placeholder_meals_zh,
                 "has_real_meal": real_meals > 0,
                 "insulin_sc_rows": sc_count,
                 "has_insulin_sc": sc_count > 0,
+                "csii_bolus_positive_rows": bolus_pos,
+                "csii_bolus_zero_rows": bolus_zero,
                 "csii_bolus_numeric_rows": bolus_num,
                 "csii_bolus_nonnumeric_rows": bolus_nonnum,
                 "has_csii_bolus": bolus_num > 0,
+                "csii_basal_positive_rows": basal_pos,
+                "csii_basal_zero_rows": basal_zero,
                 "csii_basal_numeric_rows": basal_num,
                 "csii_basal_nonnumeric_rows": basal_nonnum,
                 "has_csii_basal": basal_num > 0,
                 "insulin_iv_rows": iv_count,
+                "insulin_iv_stray_rows": iv_stray_count,
                 "has_any_insulin": has_any_insulin,
                 "oral_agents_rows": oral_count,
                 "has_non_insulin_agents": oral_count > 0,

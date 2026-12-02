@@ -12,6 +12,7 @@ import pandas as pd
 
 from scripts.inspect_datasets import (
     calculate_sampling_stats,
+    count_numeric_and_nonnumeric,
     detect_missing_values,
     discover_raw_files,
     parse_patient_identifier,
@@ -113,11 +114,12 @@ def test_detect_missing_values_handles_nan_and_slash_marker() -> None:
 def test_parse_timestamps_and_calculate_sampling_stats() -> None:
     raw = pd.Series(
         [
-            "2025-01-01 08:00:00",
-            "2025-01-01 08:15:00",
-            "2025-01-01 08:15:00",  # duplicate
-            "2025-01-01 08:45:00",  # 30-min gap
-            "not-a-timestamp",       # invalid
+            "2025-01-01 08:00:00.000",
+            "2025-01-01 08:15:00.000",
+            "2025-01-01 08:29:59.990",  # sub-second jitter (~899.99s)
+            "2025-01-01 08:29:59.990",  # duplicate
+            "2025-01-01 09:00:00.000",  # ~30-min gap
+            "not-a-timestamp",           # invalid
         ]
     )
     parsed = parse_timestamps(raw)
@@ -126,8 +128,18 @@ def test_parse_timestamps_and_calculate_sampling_stats() -> None:
     assert stats["duplicate_timestamps"] == 1
     assert stats["interval_min_minutes"] == 0.0
     assert stats["interval_max_minutes"] == 30.0
-    assert stats["interval_mode_minutes"] == 15.0 or stats["interval_median_minutes"] == 15.0
-    assert stats["gap_count_gt_mode"] >= 1
+    assert stats["interval_mode_minutes"] == 15.0
+    assert stats["exact_mode_interval_count"] == 1
+    assert stats["subsecond_jitter_count"] == 1
+    assert stats["gap_count_gt_mode"] == 1
+
+
+def test_count_numeric_and_nonnumeric_separates_confirmed_zeros() -> None:
+    s = pd.Series([None, 0.0, 4.5, "0", "temporarily suspend insulin delivery"])
+    pos, zero, nonnum = count_numeric_and_nonnumeric(s)
+    assert pos == 1
+    assert zero == 2
+    assert nonnum == 1
 
 
 def test_run_inspection_generates_reports_and_pseudonymous_outputs(tmp_path: Path) -> None:

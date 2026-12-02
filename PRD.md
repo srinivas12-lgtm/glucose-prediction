@@ -380,17 +380,16 @@ t-120 ... t-115 ... t
                +30 min     +60 min
 ```
 
-The exact number of timesteps shall be calculated from the dataset sampling interval.
+The exact number of timesteps shall be calculated from the verified dataset sampling interval.
 
-Example:
-
-If sampling is every 5 minutes:
+Phase 2 inspection of ShanghaiT1DM and ShanghaiT2DM confirmed a **nominal 15-minute** CGM sampling interval (with rare 17–60 minute gaps and localized sub-second timestamp jitter). When timestamps are aligned to the regular 15-minute grid:
 
 ```text
-120 minutes / 5 minutes = 24 timesteps
+30-minute forecast horizon = 2 nominal sampling steps
+60-minute forecast horizon = 4 nominal sampling steps
 ```
 
-The implementation must derive this from configuration rather than hard-code it.
+Final lookback window length, sequence construction, and gap-handling policies will be determined in Phase 3 and must be derived from configuration rather than hard-coded (avoiding outdated 5-minute / 24-step assumptions).
 
 ---
 
@@ -646,7 +645,7 @@ Example:
   "version": "1.0.0",
   "dataset": "dataset-name",
   "features": [],
-  "lookback_minutes": 120,
+  "lookback_minutes": "TBD (configured in Phase 3)",
   "forecast_horizons": [30, 60],
   "metrics": {}
 }
