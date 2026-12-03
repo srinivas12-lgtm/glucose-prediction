@@ -60,19 +60,20 @@ def test_gpu_guardrail_blocks_full_training_on_cpu_when_no_cuda(monkeypatch, tmp
 
 def test_prediction_constraints_and_nonnegative_experiment_keep_primary_raw() -> None:
     y_true = np.array([[100.0, 110.0], [50.0, 45.0]], dtype=np.float32)
-    y_pred_raw = np.array([[-5.0, 30.0], [40.0, 50.0]], dtype=np.float32)
+    # Exact float32(39.6) must NOT be miscounted as strictly below sensor floor
+    y_pred_raw = np.array([[-5.0, 39.6], [39.59, 50.0]], dtype=np.float32)
 
     stats = compute_prediction_constraint_stats(y_pred_raw, sensor_floor_mg_dl=39.6)
     assert stats["n_negative"] == 1
-    assert stats["n_below_sensor_floor"] == 2  # -5.0 and 30.0
+    assert stats["n_below_sensor_floor"] == 2  # -5.0 and 39.59 (not exact 39.6)
     assert stats["pred_min_mg_dl"] == pytest.approx(-5.0)
     assert stats["pred_max_mg_dl"] == pytest.approx(50.0)
 
     exp = compute_nonnegative_postprocessing_experiment(y_true, y_pred_raw)
     assert exp["n_clamped_values"] == 1
-    # Raw 30m MAE = (105 + 10)/2 = 57.5, clipped 30m MAE = (100 + 10)/2 = 55.0
-    assert exp["raw_overall"]["30m"]["mae"] == pytest.approx(57.5)
-    assert exp["nonnegative_overall"]["30m"]["mae"] == pytest.approx(55.0)
+    # Raw 30m MAE = (105 + 10.41)/2 = 57.705, clipped 30m MAE = (100 + 10.41)/2 = 55.205
+    assert exp["raw_overall"]["30m"]["mae"] == pytest.approx(57.705, abs=1e-4)
+    assert exp["nonnegative_overall"]["30m"]["mae"] == pytest.approx(55.205, abs=1e-4)
 
 
 def test_patient_cluster_bootstrap_ci_reproducible() -> None:

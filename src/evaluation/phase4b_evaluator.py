@@ -24,12 +24,18 @@ def compute_prediction_constraint_stats(
     sensor_floor_mg_dl: float = 39.6,
     horizon_names: tuple[str, ...] = ("30m", "60m"),
 ) -> dict[str, Any]:
-    """Report negative count, below-sensor-floor count, and min/max without clipping."""
-    arr = np.asarray(y_pred, dtype=np.float64)
+    """Report negative count, below-sensor-floor count, and min/max without clipping.
+
+    Uses consistent ``float32`` precision for ``sensor_floor_mg_dl`` so exact
+    ``float32(39.6)`` values are not miscounted as strictly below the sensor floor.
+    """
+    arr = np.asarray(y_pred, dtype=np.float32)
+    zero_f32 = np.float32(0.0)
+    floor_f32 = np.float32(sensor_floor_mg_dl)
     out: dict[str, Any] = {
         "total_predictions": int(arr.size),
-        "n_negative": int((arr < 0.0).sum()),
-        "n_below_sensor_floor": int((arr < sensor_floor_mg_dl).sum()),
+        "n_negative": int((arr < zero_f32).sum()),
+        "n_below_sensor_floor": int((arr < floor_f32).sum()),
         "pred_min_mg_dl": float(arr.min()),
         "pred_max_mg_dl": float(arr.max()),
         "by_horizon": {},
@@ -38,8 +44,8 @@ def compute_prediction_constraint_stats(
         col = arr[:, idx]
         out["by_horizon"][h_name] = {
             "n_samples": int(col.size),
-            "n_negative": int((col < 0.0).sum()),
-            "n_below_sensor_floor": int((col < sensor_floor_mg_dl).sum()),
+            "n_negative": int((col < zero_f32).sum()),
+            "n_below_sensor_floor": int((col < floor_f32).sum()),
             "pred_min_mg_dl": float(col.min()),
             "pred_max_mg_dl": float(col.max()),
         }
